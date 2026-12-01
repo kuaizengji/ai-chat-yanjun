@@ -1,0 +1,120 @@
+; COMP1003 26F Project Program
+; Name:	Li Yanjun
+; ID:	530013020
+; Recursive factorial. r0 already holds n when execution starts.
+
+#ruledef rv16ep
+{
+	ADD r{rd}, r{ra}, r{rb} => 0b001 @ rb`3 @ ra`3 @ rd`3 @ 0x0
+	MULT r{rd}, r{ra}, r{rb} => 0b010 @ rb`3 @ ra`3 @ rd`3 @ 0x0
+	SUB r{rd}, r{ra}, r{rb} => 0b011 @ rb`3 @ ra`3 @ rd`3 @ 0x0
+	
+	SCP r{rd}, r{ra}, r{rb} => 0b000 @ rb`3 @ ra`3 @ rd`3 @ 0x1
+	SRL r{rd}, r{ra}, r{rb} => 0b001 @ rb`3 @ ra`3 @ rd`3 @ 0x1
+	SLL r{rd}, r{ra}, r{rb} => 0b010 @ rb`3 @ ra`3 @ rd`3 @ 0x1
+	UCP r{rd}, r{ra}, r{rb} => 0b011 @ rb`3 @ ra`3 @ rd`3 @ 0x1
+	
+	ADDI r{rd}, r{ra}, {imm} => imm`6 @ ra`3 @ rd`3 @ 0x2
+	SUBI r{rd}, r{ra}, {imm} => imm`6 @ ra`3 @ rd`3 @ 0x3
+	LW r{rd}, {imm}(r{ra}) => imm`6 @ ra`3 @ rd`3 @ 0x4
+	
+	
+	JMP {imm} => (imm/2)[11:0] @ 0xB
+	
+	SW r{rb}, {imm}(r{ra}) => imm[5:3] @ rb`3 @ ra`3 @ imm[2:0] @ 0xA
+	
+	BEQ r{ra}, r{rb}, {target} => ((target - $)/2)[5:3] @ rb`3 @ ra`3 @ ((target - $)/2)[2:0] @ 0x5
+	BNE r{ra}, r{rb}, {target} => ((target - $)/2)[5:3] @ rb`3 @ ra`3 @ ((target - $)/2)[2:0] @ 0x6
+	BLSS r{ra}, r{rb}, {target} => ((target - $)/2)[5:3] @ rb`3 @ ra`3 @ ((target - $)/2)[2:0] @ 0x7
+	BLSU r{ra}, r{rb}, {target} => ((target - $)/2)[5:3] @ rb`3 @ ra`3 @ ((target - $)/2)[2:0] @ 0x8
+	
+	LUI r{rd}, {imm} => 0b0 @ imm`8 @ rd`3 @ 0x9
+
+	Rem r{rb}, {imm: u14} =>
+		0b0 @ 0x02 @ 0b111 @ 0x9 @ 					; LUI r7, 2
+		0b0 @ 0x08 @ 0b110 @ 0x9 @					; LUI r6, 8
+		0b010 @ 0b110 @ 0b111 @ 0b111 @ 0x1 @		; SLL r7, r7, r6
+		0b0 @ imm[13:6] @ 0b110 @ 0x9 @ 			; LUI r6, imm[13:6]
+		0b001 @ 0b110 @ 0b111 @ 0b111 @ 0x0 @		; ADD r7, r7, r6
+		0b0 @ 0x06 @ 0b110 @ 0x9 @ 					; LUI r6, 6
+		0b010 @ 0b110 @ 0b111 @ 0b111 @ 0x1 @		; SLL r7, r7, r6
+		imm[5:3] @ rb`3 @ 0b111 @ imm[2:0] @ 0xA 	; SW rb, imm[5:0](r7)
+
+	Output r{rb}, {imm: u14} =>
+		0b0 @ 0x03 @ 0b111 @ 0x9 @ 					; LUI r7, 3
+		0b0 @ 0x08 @ 0b110 @ 0x9 @					; LUI r6, 8
+		0b010 @ 0b110 @ 0b111 @ 0b111 @ 0x1 @		; SLL r7, r7, r6
+		0b0 @ imm[13:6] @ 0b110 @ 0x9 @ 			; LUI r6, imm[13:6]
+		0b001 @ 0b110 @ 0b111 @ 0b111 @ 0x0 @		; ADD r7, r7, r6
+		0b0 @ 0x06 @ 0b110 @ 0x9 @ 					; LUI r6, 6
+		0b010 @ 0b110 @ 0b111 @ 0b111 @ 0x1 @		; SLL r7, r7, r6
+		imm[5:3] @ rb`3 @ 0b111 @ imm[2:0] @ 0xA 	; SW rb, imm[5:0](r7)
+
+	Fun {imm}, r{ra} =>
+		0b000011 @ 0b101 @ 0b101 @ 0x3 @			; SUBI r5, r5, 3
+		0b000 @ 0b010 @ 0b101 @ 0b011 @ 0xA	@		; SW r2, 3(r5)
+		0b000 @ 0b001 @ 0b101 @ 0b010 @ 0xA	@		; SW r1, 2(r5)
+		0b000 @ 0b000 @ 0b101 @ 0b001 @ 0xA	@		; SW r0, 1(r5)
+		0b000000 @ ra`3 @ 0b011 @ 0x2 @				; ADDI r3, ra, 0
+		0b0 @ ($/2)[7:0] @ 0b100 @ 0x9 @			; LUI r4, $
+		0b001000 @ 0b100 @ 0b100 @ 0x2 @			; ADDI r4, r4, 8 ; Why r4 <- r4 + 8? This is a magic!
+		(imm/2)[11:0] @ 0xB 						; JMP imm
+
+	Return r{ra} =>
+		0b000000 @ ra`3 @ 0b011 @ 0x2 @				; ADDI r3, ra, 0
+		0b000001 @ 0b101 @ 0b000 @ 0x4 @ 			; LW r0, 1(r5)
+		0b000010 @ 0b101 @ 0b001 @ 0x4 @ 			; LW r1, 2(r5)
+		0b000011 @ 0b101 @ 0b010 @ 0x4 @ 			; LW r2, 3(r5)
+		0b000011 @ 0b101 @ 0b101 @ 0x2 @ 			; ADDI r5, r5, 3
+		0b000000 @ 0b100 @ 0b100 @ 0xC 				; JALR r4, r4, 0
+
+; Project circuit implementation
+	JALR r{rd}, r{ra}, {imm} => imm`6 @ ra`3 @ rd`3 @ 0xC 	; Jump and Link register
+
+; Project macro implementation
+	Get r{rd}, {imm: u14} =>
+		0b0 @ 0x02 @ 0b111 @ 0x9 @ 					; LUI r7, 2
+		0b0 @ 0x08 @ 0b110 @ 0x9 @					; LUI r6, 8
+		0b010 @ 0b110 @ 0b111 @ 0b111 @ 0x1 @		; SLL r7, r7, r6
+		0b0 @ imm[13:6] @ 0b110 @ 0x9 @ 			; LUI r6, imm[13:6]
+		0b001 @ 0b110 @ 0b111 @ 0b111 @ 0x0 @		; ADD r7, r7, r6
+		0b0 @ 0x06 @ 0b110 @ 0x9 @ 					; LUI r6, 6
+		0b010 @ 0b110 @ 0b111 @ 0b111 @ 0x1 @		; SLL r7, r7, r6
+		imm[5:3] @ imm[2:0] @ 0b111 @ rd`3 @ 0x4 	; LW rd, imm[5:0](r7)
+
+	Mov r{rd}, r{ra} => 0b000000 @ ra`3 @ rd`3 @ 0x2 	; ADDI rd, ra, 0
+}
+
+; Stack pointer r5 = 0xBFFF. r0 is the argument n and is not overwritten here.
+LUI r5, 11
+LUI r6, 6
+SLL r5, r5, r6
+ADDI r5, r5, 127
+SLL r5, r5, r6
+ADDI r5, r5, 127
+
+Fun fact, r0
+Mov r0, r3
+Output r0, 0
+JMP halt
+
+fact:
+LUI r1, 1
+BEQ r3, r1, base
+BLSS r3, r1, base
+Mov r2, r3
+SUBI r5, r5, 1
+SW r4, 1(r5)
+SUBI r0, r3, 1
+Fun fact, r0
+LW r4, 1(r5)
+ADDI r5, r5, 1
+MULT r3, r2, r3
+Return r3
+
+base:
+LUI r3, 1
+Return r3
+
+halt:
+JMP halt
