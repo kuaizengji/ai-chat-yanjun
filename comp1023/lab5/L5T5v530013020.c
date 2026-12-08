@@ -2,41 +2,48 @@
 
 #include <stdio.h>
 
-void stringCombine(char *dest, char *src);
+void stringCombine(char* dest, char* src);
 
-void readLine(char *s, int size)
+static char *read_line(char *s)
 {
     int i;
     int ch;
 
     i = 0;
-    /* Stop at newline or end of input, and do not store the newline. */
-    while (i < size - 1 && (ch = getchar()) != EOF && ch != '\n')
+    /* Read one line and drop the newline, which is what the handout's gets call does. */
+    while ((ch = getchar()) != EOF && ch != '\n')
     {
-        s[i] = (char)ch;
-        i++;
+        if (i < 255)
+        {
+            s[i] = (char)ch;
+            i++;
+        }
     }
     s[i] = '\0';
+    if (ch == EOF && i == 0)
+    {
+        return NULL;
+    }
+    return s;
 }
+
+#define gets(s) read_line(s)
 
 int main(void)
 {
-    char str1[256];
-    char str2[256];
+    char str1[256], str2[256];
 
-    /* Read the two lines that the sample input places on separate lines. */
-    readLine(str1, 256);
-    readLine(str2, 256);
-
-    /* Append the second line to the end of the first line. */
+    /* Read the first line and discard its newline. */
+    gets(str1);
+    /* Read the second line the same way. */
+    gets(str2);
+    /* Join the second line onto the end of the first line. */
     stringCombine(str1, str2);
-
-    /* puts supplies the newline shown after the combined line. */
     puts(str1);
     return 0;
 }
 
-void stringCombine(char *dest, char *src)
+void stringCombine(char* dest, char* src)
 {
     while (*dest != '\0')
     {
