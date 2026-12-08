@@ -16,8 +16,8 @@ int main()
     strcpy(str, "UVWXYZ");
     p = str;
 
-    /* Three equivalent expressions all select the element at index 2. */
-    printf("%d %d %d\n", values[2], *(values + 2), 2[values]);
+    // print the third element in the array values using three different expressions.
+    printf("%d %d %d\n", values[2], *(values + 2), *(2 + values));
     printf("%c %c\n", str[2], *(p + 2)); //print third char in str through str and p respectively
     printf("%s, %s\n", str, p); //print str string through str and p respectively
     for (i = 0; i < 20; i++) {
@@ -25,26 +25,21 @@ int main()
         if (stu[i].marks == -1)
             break;
     }
-    n = i - 1;
-    /* A negative n means the first record was the end marker. */
-    if (n < 0)
-    {
-        return 0;
-    }
-    /* Point ps at the first student and print that record through the pointer. */
-    ps = stu;
-    printf("first student's name:%s, marks:%d\n", ps->str, ps->marks);
+    n = i -1;
+    // with the following two statements, print out the name and marks throught ps
+    ps = &stu[0];
+    printf("first student\'s name:%s, marks:%d\n", ps->str, ps->marks);
     return 0;
 }
 
 /*
 Sample run input:
-Amy 90
+Alice 1
 End -1
 
 Sample run output:
 15 15 15
 W W
 UVWXYZ, UVWXYZ
-first student's name:Amy, marks:90
+first student's name:Alice, marks:1
 */
