@@ -1,18 +1,26 @@
 /* Name: L5T8v530013020.c Author: Li Yanjun Version: 1.0 Copyright: Copyright (c) 2026 Li Yanjun Description: This program reads student records and prints them sorted by name in ascending order. */
 
 #include <stdio.h>
-#include <string.h>
 
 struct Student
 {
     char name[50];
     int score;
     char major[50];
-};
+} students[500];
+
+int name_greater(const char *left, const char *right)
+{
+    while (*left != '\0' && *left == *right)
+    {
+        left++;
+        right++;
+    }
+    return *left > *right;
+}
 
 int main(void)
 {
-    struct Student students[500];
     struct Student temp;
     int count;
     int i;
@@ -35,12 +43,12 @@ int main(void)
         scanf("%s %d %s", students[i].name, &students[i].score, students[i].major);
     }
 
-    /* Compare names with strcmp and swap whole student records. */
+    /* Compare names character by character and swap whole records. */
     for (i = 0; i < count - 1; i++)
     {
         for (j = 0; j < count - 1 - i; j++)
         {
-            if (strcmp(students[j].name, students[j + 1].name) > 0)
+            if (name_greater(students[j].name, students[j + 1].name))
             {
                 temp = students[j];
                 students[j] = students[j + 1];
