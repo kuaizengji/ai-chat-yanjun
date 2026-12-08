@@ -29,14 +29,15 @@ int main(void)
 
         if (action == 1)
         {
-            printf("Enter an integer to push: ");
-            scanf("%d", &value);
+            /* A full stack is reported before reading another integer. */
             if (top >= STACK_SIZE)
             {
                 printf("Unsuccessful push operation: Stack is full\n");
             }
             else
             {
+                printf("Enter an integer to push: ");
+                scanf("%d", &value);
                 stack[top] = value;
                 top++;
             }
@@ -55,14 +56,14 @@ int main(void)
         }
 
         /* Show every value that is still stored, from bottom to top. */
-        printf("-------------------------\n");
+        printf("----------------------\n");
         printf("| Stack:");
         for (i = 0; i < top; i++)
         {
             printf(" %d", stack[i]);
         }
         printf("\n");
-        printf("-------------------------\n");
+        printf("----------------------\n");
     }
 
     return 0;
