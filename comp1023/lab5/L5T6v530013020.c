@@ -25,11 +25,11 @@ int main(void)
 
     /* Store each typed coordinate in the corresponding vertex. */
     printf("Enter the coordinates of the 1st point: ");
-    scanf("%lf %lf", &triangle.p1.x, &triangle.p1.y);
+    scanf("%lf, %lf", &triangle.p1.x, &triangle.p1.y);
     printf("Enter the coordinates of the 2nd point: ");
-    scanf("%lf %lf", &triangle.p2.x, &triangle.p2.y);
+    scanf("%lf, %lf", &triangle.p2.x, &triangle.p2.y);
     printf("Enter the coordinates of the 3rd point: ");
-    scanf("%lf %lf", &triangle.p3.x, &triangle.p3.y);
+    scanf("%lf, %lf", &triangle.p3.x, &triangle.p3.y);
 
     /* Add the three side lengths produced by the required macro. */
     circumference = LINE_LENGTH(triangle.p1.x, triangle.p2.x, triangle.p1.y, triangle.p2.y)
