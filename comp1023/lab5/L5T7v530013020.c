@@ -80,6 +80,7 @@ int main(void)
         return 0;
     }
 
+    /* Ask findNextDay for the calendar day that follows this valid date. */
     next = findNextDay(current);
     printf("The next day of input date is %d/%d/%d.\n", next.month, next.day, next.year);
     return 0;
