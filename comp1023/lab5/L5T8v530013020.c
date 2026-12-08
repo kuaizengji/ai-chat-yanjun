@@ -3,22 +3,20 @@
 #include <stdio.h>
 #include <string.h>
 
-#define NAME_LENGTH 50
-#define MAJOR_LENGTH 50
-
 struct Student
 {
-    char name[NAME_LENGTH];
+    char name[50];
     int score;
-    char major[MAJOR_LENGTH];
+    char major[50];
 };
 
 int main(void)
 {
+    struct Student students[500];
+    struct Student temp;
     int count;
     int i;
     int j;
-    struct Student temp;
 
     printf("Input the number of students: ");
     scanf("%d", &count);
@@ -30,8 +28,7 @@ int main(void)
         return 0;
     }
 
-    struct Student students[count];
-
+    /* Read each student as one name, one score, and one major. */
     printf("Please input students' information:\n");
     for (i = 0; i < count; i++)
     {
@@ -58,6 +55,5 @@ int main(void)
     {
         printf("%s %d %s\n", students[i].name, students[i].score, students[i].major);
     }
-
     return 0;
 }
