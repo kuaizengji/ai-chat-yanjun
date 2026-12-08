@@ -2,11 +2,11 @@
 
 #include <stdio.h>
 
-#define STACK_SIZE 5
+#define SIZE 5
 
 int main(void)
 {
-    int stack[STACK_SIZE];
+    int stack[SIZE];
     int top;
     int action;
     int value;
@@ -30,7 +30,7 @@ int main(void)
         if (action == 1)
         {
             /* A full stack is reported before reading another integer. */
-            if (top >= STACK_SIZE)
+            if (top >= SIZE)
             {
                 printf("Unsuccessful push operation: Stack is full\n");
             }
