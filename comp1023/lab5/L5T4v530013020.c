@@ -17,7 +17,7 @@ int main()
     p = str;
 
     // print the third element in the array values using three different expressions.
-    printf("%d %d %d\n", values[2], *(values + 2), *(2+values));
+    printf("%d %d %d\n", values[2], *(values+2), *(2+values));
     printf("%c %c\n", str[2], *(p + 2)); //print third char in str through str and p respectively
     printf("%s, %s\n", str, p); //print str string through str and p respectively
     for (i = 0; i < 20; i++) {
