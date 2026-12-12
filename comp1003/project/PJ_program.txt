@@ -85,13 +85,14 @@
 	Mov r{rd}, r{ra} => 0b000000 @ ra`3 @ rd`3 @ 0x2 	; ADDI rd, ra, 0
 }
 
-; Stack pointer r5 = 0xBFFF. r0 is the argument n and is not overwritten here.
+; Stack pointer r5 = 0xBFFF, the last RAM word. ADDI adds a zero-extended 6-bit immediate, so the addend is 63, not 127.
+; 11 << 6 = 704; 704 + 63 = 767; 767 << 6 = 0xBFC0; 0xBFC0 + 63 = 0xBFFF.
 LUI r5, 11
 LUI r6, 6
 SLL r5, r5, r6
-ADDI r5, r5, 127
+ADDI r5, r5, 63
 SLL r5, r5, r6
-ADDI r5, r5, 127
+ADDI r5, r5, 63
 
 Fun fact, r0
 Mov r0, r3
